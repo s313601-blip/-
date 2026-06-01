@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>網頁版井字遊戲</title>
+    <style>
+        /* 網頁整體樣式 */
+        body {
+            font-family: "Microsoft JhengHei", Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f4f4f9;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        /* 遊戲狀態文字 */
+        #status {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        /* 3x3 棋盤網格 */
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 100px);
+            grid-gap: 5px;
+            background-color: #333;
+            padding: 5px;
+            border-radius: 10px;
+        }
+
+        /* 單個格子 */
+        .cell {
+            width: 100px;
+            height: 100px;
+            background-color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: background-color 0.2s;
+        }
+
+        .cell:hover {
+            background-color: #e9e9e9;
+        }
+
+        /* 重新開始按鈕 */
+        button {
+            margin-top: 30px;
+            padding: 10px 25px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            border: none;
+            background-color: #4CAF50;
+            color: white;
+            border-radius: 5px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>❌ 經典井字遊戲 ⭕</h1>
+    <div id="status">現在輪到玩家：X</div>
+    
+    <div class="board" id="board"></div>
+    
+    <button onclick="resetGame()">🔄 重新開始</button>
+
+    <script>
+        // 遊戲初始狀態
+        let board = ["", "", "", "", "", "", "", "", ""];
+        let currentPlayer = "X";
+        let isGameOver = false;
+
+        const statusDisplay = document.getElementById('status');
+        const boardElement = document.getElementById('board');
+
+        // 勝出條件組合 (橫、豎、斜)
+        const winningConditions = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8],
+            [0, 3, 6], [1, 4, 7], [2, 5, 8],
+            [0, 4, 8], [2, 4, 6]
+        ];
+
+        // 初始化棋盤
+        function createBoard() {
+            boardElement.innerHTML = "";
+            board.forEach((cell, index) => {
+                const cellElement = document.createElement('div');
+                cellElement.classList.add('cell');
+                cellElement.setAttribute('data-index', index);
+                cellElement.addEventListener('click', handleCellClick);
+                boardElement.appendChild(cellElement);
+            });
+        }
+
+        // 處理玩家點擊格子
+        function handleCellClick(event) {
+            const clickedCell = event.target;
+            const clickedCellIndex = parseInt(clickedCell.getAttribute('data-index'));
+
+            // 如果格子已經被點過，或是遊戲已經結束，就不做任何反應
+            if (board[clickedCellIndex] !== "" || isGameOver) {
+                return;
+            }
+
+            // 更新格子與陣列
+            board[clickedCellIndex] = currentPlayer;
+            clickedCell.innerHTML = currentPlayer;
+            clickedCell.style.color = currentPlayer === "X" ? "#2196F3" : "#F44336";
+
+            checkResult();
+        }
+
+        // 檢查遊戲結果
+        function checkResult() {
+            let roundWon = false;
+
+            for (let i = 0; i < winningConditions.length; i++) {
+                const [a, b, c] = winningConditions[i];
+                if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+                    roundWon = true;
+                    break;
+                }
+            }
+
+            if (roundWon) {
+                statusDisplay.innerHTML = `🎉 恭喜玩家 ${currentPlayer} 獲勝！`;
+                isGameOver = true;
+                return;
+            }
+
+            // 檢查是否平手 (陣列中沒有空格了)
+            let roundDraw = !board.includes("");
+            if (roundDraw) {
+                statusDisplay.innerHTML = "🤝 遊戲結束，雙方平手！";
+                isGameOver = true;
+                return;
+            }
+
+            // 換下一個玩家
+            currentPlayer = currentPlayer === "X" ? "O" : "X";
+            statusDisplay.innerHTML = `現在輪到玩家：${currentPlayer}`;
+        }
+
+        // 重新開始遊戲
+        function resetGame() {
+            board = ["", "", "", "", "", "", "", "", ""];
+            currentPlayer = "X";
+            isGameOver = false;
+            statusDisplay.innerHTML = `現在輪到玩家：${currentPlayer}`;
+            createBoard();
+        }
+
+        // 網頁載入時繪製一次棋盤
+        createBoard();
+    </script>
+</body>
+</html>
